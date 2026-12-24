@@ -151,12 +151,13 @@ defmodule EQRCode.ReedSolomon do
   """
   @spec polynomial_division(list, list, integer) :: list
   def polynomial_division(msg_poly, gen_poly, data_code_len) do
-    Stream.iterate(msg_poly, &do_polynomial_division(&1, gen_poly))
+    # Each step drops the leading term, so add one zero per error correction codeword
+    (msg_poly ++ List.duplicate(0, length(gen_poly) - 1))
+    |> Stream.iterate(&do_polynomial_division(&1, gen_poly))
     |> Enum.at(data_code_len)
   end
 
   defp do_polynomial_division([0 | t], _), do: t
-  defp do_polynomial_division([], _), do: []
 
   defp do_polynomial_division([h | _] = msg, gen_poly) do
     Enum.map(gen_poly, &rem(&1 + EQRCode.GaloisField.to_a(h), 255))

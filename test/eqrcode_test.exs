@@ -37,6 +37,15 @@ defmodule EQRCodeTest do
       assert qr_code_matrix.matrix == @sample_matrix
     end
 
+    test "should set every module of the matrix" do
+      for text <- ["357", "363", "852", String.duplicate(<<0>>, 250)] do
+        modules =
+          EQRCode.encode(text).matrix |> Tuple.to_list() |> Enum.flat_map(&Tuple.to_list/1)
+
+        assert Enum.all?(modules, &(&1 in [0, 1]))
+      end
+    end
+
     test "should return error when the input is too long" do
       long_qr_content = String.duplicate("a", 2954)
 
